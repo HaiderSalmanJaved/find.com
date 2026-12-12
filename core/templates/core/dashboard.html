@@ -1,4 +1,4 @@
-{% extends 'core/base.html' %}
+﻿{% extends 'core/base.html' %}
 {% block title %}Dashboard | FindMe.Room{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -59,9 +59,9 @@
                     <td>{{ b.room.room_type }} (x{{ b.units_booked }})</td>
                     <td class="small">{{ b.check_in }} to {{ b.check_out }}</td>
                     <td class="fw-semibold">PKR {{ b.total_price|floatformat:0 }}{% if b.discount_amount %} <span class="badge bg-success-subtle text-success">-10%</span>{% endif %}</td>
-                    <td><span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-primary{% endif %}">{{ b.status }}</span></td>
+                    <td><span class="badge {% if b.status == 'Pending Payment' %}<a href="{% url 'payment_checkout' b.id %}" class="btn btn-warning btn-sm rounded-pill me-1">Pay Now</a>{% endif %}{% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-primary{% endif %}">{{ b.status }}</span></td>
                     <td>
-                        {% if b.status == 'Confirmed' %}
+                        {% if b.status == 'Pending Payment' %}<a href="{% url 'payment_checkout' b.id %}" class="btn btn-warning btn-sm rounded-pill me-1">Pay Now</a>{% endif %}{% if b.status == 'Confirmed' %}
                         <form method="post">
                             {% csrf_token %}
                             <input type="hidden" name="booking_id" value="{{ b.id }}">

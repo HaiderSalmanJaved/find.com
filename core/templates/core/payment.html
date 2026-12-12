@@ -1,0 +1,150 @@
+﻿{% extends 'core/base.html' %}
+{% block title %}Sandbox Checkout | FindMe.Room{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <span class="badge bg-dark me-2">SANDBOX DEMO MODE</span>
+                <span class="small fw-semibold">Simulated Pakistani Payment Gateway - No real funds will be deducted from any account.</span>
+            </div>
+            <button type="button" id="fillDemoBtn" class="btn btn-sm btn-dark rounded-pill px-3">Auto-Fill Demo Details</button>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100" style="background:#0f172a;color:#f8fafc;">
+                    <span class="badge text-white align-self-start mb-2" style="background:#0d9488;">Booking Hold #{{ booking.booking_uuid|stringformat:"s"|slice:":8"|upper }}</span>
+                    <h2 class="h5 fw-bold mb-1">{{ booking.room.property.title }}</h2>
+                    <p class="small text-secondary mb-3">{{ booking.room.property.sector }}, {{ booking.room.property.city }}</p>
+                    <hr class="border-secondary">
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-secondary">Room / Bed</span>
+                        <span class="fw-semibold">{{ booking.room.room_type }} (x{{ booking.units_booked }})</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-secondary">Check-In</span>
+                        <span>{{ booking.check_in }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-secondary">Check-Out</span>
+                        <span>{{ booking.check_out }} ({{ nights }} night{{ nights|pluralize }})</span>
+                    </div>
+                    {% if booking.discount_amount %}
+                    <div class="d-flex justify-content-between small text-success mb-2">
+                        <span>Promo ({{ booking.promo_code }})</span>
+                        <span>- PKR {{ booking.discount_amount|floatformat:0 }}</span>
+                    </div>
+                    {% endif %}
+                    <hr class="border-secondary mt-auto">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small text-secondary">Total Payable</span>
+                        <span class="h4 fw-bold mb-0" style="color:#2dd4bf;">PKR {{ booking.total_price|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h1 class="h5 fw-bold mb-3">Select Payment Method</h1>
+                    <form method="post" id="payForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="pay">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="m_ep" value="Easypaisa" checked>
+                                <label class="btn btn-outline-success w-100 text-start p-3 rounded-3" for="m_ep">
+                                    <div class="fw-bold">Easypaisa</div>
+                                    <small class="text-muted">Mobile Account / Wallet</small>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="m_jc" value="JazzCash">
+                                <label class="btn btn-outline-danger w-100 text-start p-3 rounded-3" for="m_jc">
+                                    <div class="fw-bold">JazzCash</div>
+                                    <small class="text-muted">Mobile Account / Till</small>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="m_sp" value="SadaPay / NayaPay">
+                                <label class="btn btn-outline-primary w-100 text-start p-3 rounded-3" for="m_sp">
+                                    <div class="fw-bold">SadaPay / NayaPay</div>
+                                    <small class="text-muted">Instant Raast / IBAN</small>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment_method" id="m_cc" value="Visa / Mastercard">
+                                <label class="btn btn-outline-dark w-100 text-start p-3 rounded-3" for="m_cc">
+                                    <div class="fw-bold">Visa / Mastercard</div>
+                                    <small class="text-muted">Debit / Credit Card</small>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" id="accLabel">Easypaisa Mobile Number</label>
+                            <input type="text" name="account_ref" id="accInput" class="form-control" placeholder="0300-1234567" required>
+                        </div>
+                        <div class="row g-2 mb-4">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" id="pinLabel">4-Digit MPIN / OTP</label>
+                                <input type="password" name="pin" id="pinInput" maxlength="6" class="form-control" placeholder="1234" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Account Holder Name</label>
+                                <input type="text" class="form-control" value="{{ user.full_name|default:user.username }}" readonly>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="payBtn" class="btn btn-teal w-100 py-2 rounded-pill fw-semibold">
+                            Simulate Payment of PKR {{ booking.total_price|floatformat:0 }}
+                        </button>
+                    </form>
+                    <form method="post" class="mt-2 text-center">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel_payment">
+                        <button type="submit" class="btn btn-link btn-sm text-muted text-decoration-none">Cancel & Release Room</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+const radios = document.querySelectorAll('input[name="payment_method"]');
+const accLabel = document.getElementById('accLabel');
+const accInput = document.getElementById('accInput');
+const pinLabel = document.getElementById('pinLabel');
+const pinInput = document.getElementById('pinInput');
+
+function syncFields() {
+    const val = document.querySelector('input[name="payment_method"]:checked').value;
+    if (val === 'Visa / Mastercard') {
+        accLabel.textContent = 'Demo Card Number (16 Digits)';
+        accInput.placeholder = '4242 4242 4242 4242';
+        pinLabel.textContent = 'CVV / Demo OTP';
+    } else if (val === 'SadaPay / NayaPay') {
+        accLabel.textContent = 'Raast ID / Mobile Number';
+        accInput.placeholder = '0312-9876543';
+        pinLabel.textContent = '4-Digit App PIN';
+    } else {
+        accLabel.textContent = val + ' Mobile Number';
+        accInput.placeholder = '0300-1234567';
+        pinLabel.textContent = '4-Digit MPIN / OTP';
+    }
+}
+radios.forEach(r => r.addEventListener('change', syncFields));
+
+document.getElementById('fillDemoBtn').addEventListener('click', () => {
+    const val = document.querySelector('input[name="payment_method"]:checked').value;
+    accInput.value = val === 'Visa / Mastercard' ? '4242 4242 4242 4242' : '0300-5123456';
+    pinInput.value = '1234';
+});
+
+document.getElementById('payForm').addEventListener('submit', () => {
+    const btn = document.getElementById('payBtn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying Sandbox Transaction...';
+});
+</script>
+{% endblock %}

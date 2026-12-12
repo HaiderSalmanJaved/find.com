@@ -1,5 +1,6 @@
 ﻿from datetime import datetime, timedelta
 from decimal import Decimal
+import random
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -90,10 +91,9 @@ def property_detail(request, pk):
             promo_code=promo if discount > 0 else '',
             discount_amount=discount,
             total_price=total,
-            status='Confirmed',
+            status='Pending Payment',
         )
-        messages.success(request, f'Booking Confirmed! Ref: {str(booking.booking_uuid)[:8].upper()} | Total: PKR {total:.0f}')
-        return redirect('dashboard')
+        return redirect('payment_checkout', booking_id=booking.id)
 
     room_data = []
     for room in prop.rooms.all():
@@ -152,15 +152,54 @@ def property_detail(request, pk):
 
 
 @login_required
+def payment_checkout(request, booking_id):
+    booking = get_object_or_404(Booking, pk=booking_id, guest=request.user)
+    if booking.status == 'Confirmed':
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'pay')
+        if action == 'cancel_payment':
+            booking.status = 'Cancelled'
+            booking.save()
+            messages.info(request, 'Checkout cancelled and room hold released.')
+            return redirect('property_detail', pk=booking.room.property.pk)
+
+        method = request.POST.get('payment_method', 'Easypaisa')
+        account_ref = request.POST.get('account_ref', '').strip()
+        pin = request.POST.get('pin', '').strip()
+        if not account_ref or len(pin) < 4:
+            messages.error(request, 'Please enter valid demo account/card details and a 4-digit PIN/OTP.')
+            return render(request, 'core/payment.html', {'booking': booking})
+
+        prefix = {'Easypaisa': 'EP', 'JazzCash': 'JC', 'SadaPay / NayaPay': 'SP', 'Visa / Mastercard': 'CC'}.get(method, 'FM')
+        txn_id = f'TXN-{prefix}-{random.randint(100000, 999999)}'
+        booking.status = 'Confirmed'
+        booking.save()
+        messages.success(
+            request,
+            f'Demo Payment Approved via {method}! Receipt: {txn_id} | Ref: {str(booking.booking_uuid)[:8].upper()} | Paid: PKR {booking.total_price:.0f} (Sandbox Mode - Rs. 0 deducted)'
+        )
+        return redirect('dashboard')
+
+    nights = max(1, (booking.check_out - booking.check_in).days)
+    return render(request, 'core/payment.html', {'booking': booking, 'nights': nights})
+
+
+@login_required
 def dashboard(request):
     if request.method == 'POST':
         booking = get_object_or_404(Booking, pk=request.POST.get('booking_id'))
         new_status = request.POST.get('status')
-        if request.user == booking.guest and new_status == 'Cancelled' and booking.status == 'Confirmed':
+        if request.user == booking.guest and new_status == 'Cancelled' and booking.status in ['Confirmed', 'Pending Payment']:
+            was_paid = booking.status == 'Confirmed'
             booking.status = 'Cancelled'
-            booking.refund_amount = booking.total_price * Decimal('0.80')
+            booking.refund_amount = (booking.total_price * Decimal('0.80')) if was_paid else Decimal('0')
             booking.save()
-            messages.info(request, f'Booking cancelled. 80% refund (PKR {booking.refund_amount:.0f}) processed.')
+            if was_paid:
+                messages.info(request, f'Booking cancelled. 80% sandbox refund (PKR {booking.refund_amount:.0f}) processed.')
+            else:
+                messages.info(request, 'Unpaid booking hold cancelled.')
         elif request.user == booking.room.property.owner and new_status in ['Checked-In', 'Checked-Out', 'Cancelled']:
             booking.status = new_status
             booking.save()
