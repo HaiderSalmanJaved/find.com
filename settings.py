@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+import os
+from urllib.parse import urlparse, unquote
+load_dotenv()
 """
 Django settings for config project.
 
@@ -25,7 +29,7 @@ SECRET_KEY = 'django-insecure-mpr_*wvi7n)cbeoqmgnna_cpow!19#l761!7lwg4fc7&+kt8od
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,.onrender.com').split(',') if h.strip()]
 
 
 # Application definition
@@ -42,6 +46,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,6 +82,18 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+_db_url = os.environ.get('DATABASE_URL', '').strip()
+if _db_url:
+    _u = urlparse(_db_url)
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': (_u.path or '/postgres').lstrip('/'),
+        'USER': unquote(_u.username or ''),
+        'PASSWORD': unquote(_u.password or ''),
+        'HOST': _u.hostname or '',
+        'PORT': str(_u.port or 5432),
+        'OPTIONS': {'sslmode': 'require'},
+    }
 
 
 # Password validation
@@ -127,4 +144,10 @@ MAILERS = {
 AUTH_USER_MODEL = 'core.User'
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(__file__).resolve().parent / 'media'
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}

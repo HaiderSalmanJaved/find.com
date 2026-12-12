@@ -1,0 +1,4 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<form method='post'>{% csrf_token %}<input name='title' required><input name='city' value='Islamabad' required><input name='sector' required><select name='category'><option>Boys Hostel</option><option>Girls Hostel</option><option>Hotel</option></select><input name='nearby_uni'><input type='checkbox' name='has_warden' value='1'><input type='checkbox' name='has_mess' value='1'><input type='checkbox' name='has_transport' value='1'><button type='submit'>Save</button></form>
+{% endblock %}

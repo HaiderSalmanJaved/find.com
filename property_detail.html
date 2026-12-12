@@ -135,25 +135,53 @@
         <div class="card border-0 shadow-sm rounded-4 p-4">
             <h3 class="h5 fw-bold mb-3">Leave a Verified Review</h3>
             {% if eligible_booking %}
-                <form method="post">
-                    {% csrf_token %}
-                    <input type="hidden" name="booking_id" value="{{ eligible_booking.id }}">
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Rating</label>
-                        <select name="rating" class="form-select" required>
-                            <option value="5">5 — Excellent</option>
-                            <option value="4">4 — Very Good</option>
-                            <option value="3">3 — Good</option>
-                            <option value="2">2 — Fair</option>
-                            <option value="1">1 — Poor</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Your Experience</label>
-                        <textarea name="comment" rows="3" class="form-control" placeholder="Share how the room, safety, and facilities were..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-teal w-100 rounded-pill">Submit Verified Review</button>
-                </form>
+                <form method="post" class="row g-3 align-items-end mt-3 pt-3 border-top">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="book">
+    <input type="hidden" name="room_id" value="{{ item.room.id }}">
+    {% if is_hostel %}
+        <input type="hidden" name="units_booked" value="1">
+        <div class="col-6 col-sm-3 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Months</label>
+            <input type="number" name="months" value="1" min="1" max="12" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6 col-sm-5 col-md-4">
+            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-sm-4 col-md-3 d-flex align-items-center pb-1">
+            {% if item.room.mess_addon_price %}
+                <div class="form-check small mb-0">
+                    <input class="form-check-input" type="checkbox" name="include_mess" value="1" id="mess{{ item.room.id }}">
+                    <label class="form-check-label text-nowrap" for="mess{{ item.room.id }}">Add Mess</label>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-12 col-md-3">
+            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
+        </div>
+    {% else %}
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Check-In</label>
+            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Check-Out</label>
+            <input type="date" name="check_out" value="{{ tomorrow }}" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Rooms</label>
+            <input type="number" name="units_booked" value="1" min="1" max="{{ item.room.total_capacity }}" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-md-3">
+            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
+        </div>
+    {% endif %}
+</form>
             {% else %}
                 <p class="small text-muted mb-0">
                     <i class="bi bi-lock me-1"></i>Reviewing is locked to guests who have completed a <strong>Checked-Out</strong> booking at this property.

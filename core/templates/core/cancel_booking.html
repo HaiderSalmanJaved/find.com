@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% block title %}Cancel Booking - FindMe.Room{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h1 class="h4 fw-bold mb-3">Cancel Booking Preview</h1>
+            <p class="text-muted small mb-3">
+                <strong>Property:</strong> {{ booking.room.property.title }}<br>
+                <strong>Room:</strong> {{ booking.room.room_type }}<br>
+                <strong>Check-In:</strong> {{ booking.check_in }} | <strong>Check-Out:</strong> {{ booking.check_out }}<br>
+                <strong>Total Paid:</strong> PKR {{ booking.total_price|floatformat:0 }}
+            </p>
+            <div class="alert alert-info rounded-3">
+                <div class="fw-bold">Estimated Refund: {{ refund_pct }}% (PKR {{ refund_amount|floatformat:0 }})</div>
+                <div class="small">Policy: 100% if cancelled 48+ hours before check-in, 50% between 24-48 hours, 0% under 24 hours.</div>
+            </div>
+            <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger rounded-pill px-4">Confirm Cancellation</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4">Keep Booking</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
