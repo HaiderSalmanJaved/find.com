@@ -29,7 +29,7 @@ SECRET_KEY = 'django-insecure-mpr_*wvi7n)cbeoqmgnna_cpow!19#l761!7lwg4fc7&+kt8od
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,.onrender.com').split(',') if h.strip()]
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,.vercel.app,.onrender.com').split(',') if h.strip()]
 
 
 # Application definition
