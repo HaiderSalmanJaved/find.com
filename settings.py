@@ -125,3 +125,6 @@ MAILERS = {
     },
 }
 AUTH_USER_MODEL = 'core.User'
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

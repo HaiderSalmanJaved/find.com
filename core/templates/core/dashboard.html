@@ -1,0 +1,84 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard | FindMe.Room{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">My Dashboard</h1>
+        <p class="text-muted small mb-0">Logged in as <strong>{{ user.full_name|default:user.username }}</strong> ({{ user.role }})</p>
+    </div>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Explore Stays</a>
+</div>
+
+{% if user.role == 'Owner' or owner_properties %}
+<h2 class="h5 fw-bold mb-3">Owner: Incoming Guest Bookings</h2>
+<div class="card border-0 shadow-sm rounded-4 mb-5">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Ref</th><th>Guest</th><th>Property / Room</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for b in owner_bookings %}
+                <tr>
+                    <td class="small font-monospace">{{ b.booking_uuid|stringformat:"s"|slice:":8" }}</td>
+                    <td>{{ b.guest.full_name|default:b.guest.username }}<br><small class="text-muted">{{ b.guest.phone }}</small></td>
+                    <td>{{ b.room.property.title }}<br><small class="text-muted">{{ b.room.room_type }} (x{{ b.units_booked }})</small></td>
+                    <td class="small">{{ b.check_in }} to {{ b.check_out }}</td>
+                    <td class="fw-semibold">PKR {{ b.total_price|floatformat:0 }}</td>
+                    <td><span class="badge bg-secondary">{{ b.status }}</span></td>
+                    <td>
+                        <form method="post" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+                            <button name="status" value="Checked-In" class="btn btn-outline-primary btn-sm">Check-In</button>
+                            <button name="status" value="Checked-Out" class="btn btn-outline-success btn-sm">Check-Out</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No guest bookings yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<h2 class="h5 fw-bold mb-3">My Bookings</h2>
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Ref ID</th><th>Property</th><th>Room</th><th>Stay Dates</th><th>Total Paid</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for b in my_bookings %}
+                <tr>
+                    <td class="small font-monospace">{{ b.booking_uuid|stringformat:"s"|slice:":8" }}</td>
+                    <td><a href="{% url 'property_detail' b.room.property.pk %}" class="fw-semibold text-decoration-none">{{ b.room.property.title }}</a></td>
+                    <td>{{ b.room.room_type }} (x{{ b.units_booked }})</td>
+                    <td class="small">{{ b.check_in }} to {{ b.check_out }}</td>
+                    <td class="fw-semibold">PKR {{ b.total_price|floatformat:0 }}{% if b.discount_amount %} <span class="badge bg-success-subtle text-success">-10%</span>{% endif %}</td>
+                    <td><span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-primary{% endif %}">{{ b.status }}</span></td>
+                    <td>
+                        {% if b.status == 'Confirmed' %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+                            <button name="status" value="Cancelled" class="btn btn-outline-danger btn-sm rounded-pill">Cancel (80% Refund)</button>
+                        </form>
+                        {% elif b.status == 'Checked-Out' %}
+                        <a href="{% url 'property_detail' b.room.property.pk %}" class="btn btn-teal btn-sm rounded-pill">Write Review</a>
+                        {% else %}
+                        <span class="text-muted small">None</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">You have not booked any rooms yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

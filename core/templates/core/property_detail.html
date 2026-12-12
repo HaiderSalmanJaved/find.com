@@ -1,0 +1,197 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ property.title }} — FindMe.Room{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to Listings
+    </a>
+</div>
+
+<!-- Property Header Banner -->
+<section class="hero-section p-4 p-md-5 mb-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-3 py-2 mb-2">
+                {{ property.category }}
+            </span>
+            <h1 class="h2 fw-bold mb-2">{{ property.title }}</h1>
+            <p class="text-light opacity-75 mb-3">
+                <i class="bi bi-geo-alt-fill text-info me-1"></i>{{ property.city }} • Sector {{ property.sector }}
+                {% if property.nearby_uni %}
+                    <span class="ms-2"><i class="bi bi-mortarboard-fill text-warning me-1"></i>Near {{ property.nearby_uni }}</span>
+                {% endif %}
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if property.has_warden %}
+                    <span class="badge bg-success rounded-pill px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i>24/7 Female Warden
+                    </span>
+                {% endif %}
+                {% if property.has_mess %}
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                        <i class="bi bi-cup-hot me-1"></i>Mess Available
+                    </span>
+                {% endif %}
+                {% if property.has_transport %}
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-2">
+                        <i class="bi bi-bus-front me-1"></i>University Transport
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rooms & 14-Day Availability -->
+<h2 class="h4 fw-bold mb-3"><i class="bi bi-door-open me-2 text-success"></i>Rooms &amp; 14-Day Availability</h2>
+
+<div class="row g-4 mb-5">
+    {% for item in room_data %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 border-bottom mb-3">
+                        <div>
+                            <h3 class="h5 fw-bold mb-1">{{ item.room.room_type }}</h3>
+                            <div class="d-flex flex-wrap gap-2 small text-muted">
+                                <span class="badge bg-light text-dark border">{{ item.room.booking_mode }}</span>
+                                <span><i class="bi bi-people me-1"></i>Capacity: {{ item.room.total_capacity }}</span>
+                            </div>
+                        </div>
+                        <div class="text-md-end">
+                            <div class="fs-4 fw-bold text-dark">
+                                PKR {{ item.room.base_price|floatformat:0 }}
+                                <span class="fs-6 fw-normal text-muted">/night</span>
+                            </div>
+                            {% if item.room.mess_addon_price %}
+                                <div class="small text-muted">
+                                    + PKR {{ item.room.mess_addon_price|floatformat:0 }} mess add-on
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <p class="small fw-semibold text-muted mb-2">
+                        <i class="bi bi-calendar3 me-1"></i>Next 14 Days Availability (Green = Open, Red = Full)
+                    </p>
+                    <div class="row row-cols-2 row-cols-sm-4 row-cols-md-7 g-2">
+                        {% for day in item.calendar %}
+                            <div class="col">
+                                <div class="p-2 rounded-3 text-center border {% if day.available > 0 %}bg-success-subtle border-success-subtle text-success-emphasis{% else %}bg-danger-subtle border-danger-subtle text-danger-emphasis{% endif %}">
+                                    <div class="fw-bold small">{{ day.date|date:"M d" }}</div>
+                                    <div style="font-size: 0.75rem;">
+                                        {% if day.available > 0 %}
+                                            {{ day.available }} left
+                                        {% else %}
+                                            Booked
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <form method="post" class="row g-2 align-items-end mt-3 pt-3 border-top">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="book">
+                        <input type="hidden" name="room_id" value="{{ item.room.id }}">
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Check-In</label>
+                            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Check-Out</label>
+                            <input type="date" name="check_out" value="{{ tomorrow }}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Units/Beds</label>
+                            <input type="number" name="units_booked" value="1" min="1" max="{{ item.room.total_capacity }}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+                            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-4 col-md-2">
+                            {% if item.room.mess_addon_price %}
+                            <div class="form-check small mb-1">
+                                <input class="form-check-input" type="checkbox" name="include_mess" value="1" id="mess{{ item.room.id }}">
+                                <label class="form-check-label" for="mess{{ item.room.id }}">Add Mess</label>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill">Book Now</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border rounded-4">No rooms added to this property yet.</div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Verified Guest Reviews -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h4 fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Verified Guest Reviews</h2>
+        {% for review in reviews %}
+            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ review.guest.full_name|default:review.guest.username }}</strong>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2">
+                                <i class="bi bi-patch-check-fill me-1"></i>Verified Stay
+                            </span>
+                        </div>
+                        <span class="badge bg-warning text-dark rounded-pill px-2 py-1">
+                            <i class="bi bi-star-fill me-1"></i>{{ review.rating }}/5
+                        </span>
+                    </div>
+                    <p class="mb-2">{{ review.comment }}</p>
+                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-muted">
+                No verified reviews yet. Only guests with a <strong>Checked-Out</strong> stay can leave a review.
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h3 class="h5 fw-bold mb-3">Leave a Verified Review</h3>
+            {% if eligible_booking %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="booking_id" value="{{ eligible_booking.id }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Rating</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="5">5 — Excellent</option>
+                            <option value="4">4 — Very Good</option>
+                            <option value="3">3 — Good</option>
+                            <option value="2">2 — Fair</option>
+                            <option value="1">1 — Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Your Experience</label>
+                        <textarea name="comment" rows="3" class="form-control" placeholder="Share how the room, safety, and facilities were..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100 rounded-pill">Submit Verified Review</button>
+                </form>
+            {% else %}
+                <p class="small text-muted mb-0">
+                    <i class="bi bi-lock me-1"></i>Reviewing is locked to guests who have completed a <strong>Checked-Out</strong> booking at this property.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 
