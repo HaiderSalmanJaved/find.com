@@ -1,0 +1,181 @@
+{% extends 'core/base.html' %}
+
+{% block title %}FindMe.Room — Hostels & Hotels in Islamabad{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-section p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-3 py-2 mb-3">
+                <i class="bi bi-shield-fill-check me-1"></i>Verified Islamabad Stays
+            </span>
+            <h1 class="display-6 fw-bold mb-2">Find Safe Hostels &amp; Hotels in Islamabad</h1>
+            <p class="text-light opacity-75 mb-4">
+                Browse approved Girls Hostels, Boys Hostels, and Hotels near Bahria, NUST, FAST, and IIUI—with live room availability and verified guest reviews.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'home' %}?category=Girls+Hostel&warden=1" class="filter-pill">
+                    <i class="bi bi-shield-check me-1"></i>Girls Hostel + Warden
+                </a>
+                <a href="{% url 'home' %}?q=Bahria" class="filter-pill">
+                    <i class="bi bi-mortarboard me-1"></i>Near Bahria
+                </a>
+                <a href="{% url 'home' %}?q=NUST" class="filter-pill">
+                    <i class="bi bi-mortarboard me-1"></i>Near NUST
+                </a>
+                <a href="{% url 'home' %}?category=Hotel" class="filter-pill">
+                    <i class="bi bi-building me-1"></i>Hotels
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-end">
+            <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);">
+                <div class="d-flex align-items-center justify-content-end gap-3 mb-2">
+                    <span class="fs-2 fw-bold text-info">{{ properties|length }}</span>
+                    <span class="text-start small text-light opacity-75">Approved<br>Listings</span>
+                </div>
+                <div class="small text-light opacity-75">
+                    <i class="bi bi-check2-circle text-info me-1"></i>14-Day Live Calendar<br>
+                    <i class="bi bi-check2-circle text-info me-1"></i>Checked-Out Only Reviews
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search & Safety Filter Card -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" action="{% url 'home' %}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Sector, Title, or University</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" class="form-control" placeholder="e.g. E-8, H-12, Bahria, NUST...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="Girls Hostel" {% if request.GET.category == 'Girls Hostel' %}selected{% endif %}>Girls Hostel</option>
+                    <option value="Boys Hostel" {% if request.GET.category == 'Boys Hostel' %}selected{% endif %}>Boys Hostel</option>
+                    <option value="Hotel" {% if request.GET.category == 'Hotel' %}selected{% endif %}>Hotel</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted d-block">Safety &amp; Amenities</label>
+                <div class="d-flex flex-wrap gap-3 pt-1">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="warden" value="1" id="fWarden" {% if request.GET.warden %}checked{% endif %}>
+                        <label class="form-check-label small" for="fWarden">Female Warden</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="mess" value="1" id="fMess" {% if request.GET.mess %}checked{% endif %}>
+                        <label class="form-check-label small" for="fMess">Mess</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="transport" value="1" id="fTransport" {% if request.GET.transport %}checked{% endif %}>
+                        <label class="form-check-label small" for="fTransport">Transport</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-teal w-100">Filter</button>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Header -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">Available Stays</h2>
+    <span class="text-muted small">{{ properties|length }} propert{{ properties|length|pluralize:"y,ies" }} found</span>
+</div>
+
+<!-- Property Grid -->
+<div class="row g-4">
+    {% for prop in properties %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 card-hover bg-white overflow-hidden">
+                <!-- Category Banner Header -->
+                <div class="px-4 py-3 text-white d-flex justify-content-between align-items-center"
+                     style="background: {% if prop.category == 'Girls Hostel' %}linear-gradient(135deg, #0d9488, #0f766e){% elif prop.category == 'Boys Hostel' %}linear-gradient(135deg, #1e293b, #0f172a){% else %}linear-gradient(135deg, #b45309, #d97706){% endif %};">
+                    <span class="fw-semibold small">
+                        {% if prop.category == 'Girls Hostel' %}
+                            <i class="bi bi-shield-check me-1"></i>
+                        {% elif prop.category == 'Boys Hostel' %}
+                            <i class="bi bi-house-door me-1"></i>
+                        {% else %}
+                            <i class="bi bi-building me-1"></i>
+                        {% endif %}
+                        {{ prop.category }}
+                    </span>
+                    <span class="badge bg-white text-dark rounded-pill">
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ prop.sector }}
+                    </span>
+                </div>
+
+                <div class="card-body d-flex flex-column p-4">
+                    <h3 class="h5 fw-bold mb-1">{{ prop.title }}</h3>
+                    <p class="text-muted small mb-3">
+                        {{ prop.city }} • Sector {{ prop.sector }}
+                        {% if prop.nearby_uni %}
+                            <br><i class="bi bi-mortarboard-fill text-primary me-1"></i>Near {{ prop.nearby_uni }}
+                        {% endif %}
+                    </p>
+
+                    <!-- Safety & Amenity Badges -->
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% if prop.has_warden %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                <i class="bi bi-person-check me-1"></i>Female Warden
+                            </span>
+                        {% endif %}
+                        {% if prop.has_mess %}
+                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill">
+                                <i class="bi bi-cup-hot me-1"></i>Mess
+                            </span>
+                        {% endif %}
+                        {% if prop.has_transport %}
+                            <span class="badge bg-info-subtle text-dark border border-info-subtle rounded-pill">
+                                <i class="bi bi-bus-front me-1"></i>Transport
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div>
+                            {% with first_room=prop.rooms.first %}
+                                {% if first_room %}
+                                    <span class="text-muted small d-block">Starting from</span>
+                                    <span class="fs-5 fw-bold text-dark">PKR {{ first_room.base_price|floatformat:0 }}</span>
+                                    <span class="text-muted small">/night</span>
+                                {% else %}
+                                    <span class="text-muted small">Rooms coming soon</span>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                        <a href="{% url 'property_detail' prop.pk %}" class="btn btn-outline-teal btn-sm rounded-pill px-3">
+                            View Rooms <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+                <i class="bi bi-search fs-1 text-muted mb-2"></i>
+                <h3 class="h5 fw-bold">No matching properties found</h3>
+                <p class="text-muted mb-3">Try clearing your filters or searching another Islamabad sector.</p>
+                <div>
+                    <a href="{% url 'home' %}" class="btn btn-teal rounded-pill px-4">Show All Listings</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %} 

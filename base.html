@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FindMe.Room — Islamabad Stays & Hostels{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0f172a;
+            --navy-light: #1e293b;
+            --teal: #0d9488;
+            --teal-dark: #0f766e;
+            --amber: #f59e0b;
+            --bg-soft: #f8fafc;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-soft);
+            color: #1e293b;
+        }
+        .navbar-custom {
+            background-color: var(--navy);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .brand-badge {
+            background: linear-gradient(135deg, var(--teal), #14b8a6);
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-teal {
+            background-color: var(--teal);
+            border-color: var(--teal);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-teal:hover {
+            background-color: var(--teal-dark);
+            border-color: var(--teal-dark);
+            color: #fff;
+        }
+        .btn-outline-teal {
+            border-color: var(--teal);
+            color: var(--teal);
+            font-weight: 600;
+        }
+        .btn-outline-teal:hover {
+            background-color: var(--teal);
+            color: #fff;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, var(--navy) 0%, #134e4a 100%);
+            color: #fff;
+            border-radius: 1rem;
+        }
+        .card-hover {
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+        }
+        .filter-pill {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+        .filter-pill:hover {
+            background-color: var(--teal);
+            border-color: var(--teal);
+            color: #fff;
+        }
+        .footer-custom {
+            background-color: var(--navy);
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <span class="brand-badge"><i class="bi bi-houses-fill"></i></span>
+                <span>FindMe<span style="color: #2dd4bf;">.Room</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}"><i class="bi bi-compass me-1"></i>Explore Stays</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}?category=Girls+Hostel&warden=1">
+                            <i class="bi bi-shield-check text-info me-1"></i>Verified Girls Hostels
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <span class="badge bg-secondary bg-opacity-50 px-3 py-2 rounded-pill">
+                            <i class="bi bi-person-circle me-1"></i>{{ user.full_name|default:user.username }} ({{ user.role }})
+                        </span>
+                        {% if user.is_staff or user.role == 'Admin' %}
+                            <a href="/admin/" class="btn btn-sm btn-outline-warning rounded-pill px-3">
+                                <i class="bi bi-speedometer2 me-1"></i>Admin
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-light rounded-pill px-3">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light rounded-pill px-3">Login</a>
+                        <a href="{% url 'signup' %}" class="btn btn-sm btn-teal rounded-pill px-3">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4 flex-grow-1">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer-custom py-4 mt-5">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+            <div>
+                <strong class="text-white">FindMe.Room</strong> — Safety-verified hostels & hotels in Islamabad.
+            </div>
+            <div>
+                <i class="bi bi-geo-alt text-info me-1"></i>Islamabad Sectors • Bahria • NUST • FAST • IIUI
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
