@@ -4225,7 +4225,8 @@ def property_detail(request, pk):
 
 
 
-    default_hostel_photos = [f'/static/hostel_rooms/{p.name}' for p in sorted(pathlib.Path(__file__).resolve().parent.parent / 'static' / 'hostel_rooms'.glob('hostel_room_*.jpeg'), key=lambda p: p.name)]
+    _hostel_dir = pathlib.Path(pathlib.Path(__file__).resolve().parent.parent) / 'static' / 'hostel_rooms'
+    default_hostel_photos = [f'/static/hostel_rooms/{p.name}' for p in sorted(_hostel_dir.glob('hostel_room_*.jpeg'), key=lambda p: p.name)] if _hostel_dir.is_dir() else [f'/static/hostel_rooms/hostel_room_{i}.jpeg' for i in range(1, 6)]
     rooms_qs = list(prop.rooms.all())
     room_ids = [r.id for r in rooms_qs]
     bookings_by_room = {rid: [] for rid in room_ids}
