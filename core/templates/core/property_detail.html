@@ -1,7 +1,11 @@
-{% extends 'core/base.html' %}
-
-{% block title %}{{ property.title }} ? FindMe.Room{% endblock %}
-
+{% extends 'core/base.html' %}
+
+
+
+{% block title %}{{ property.title }} ? FindMe.Room{% endblock %}
+
+
+
 {% block content %}
 {% if messages %}
 <div class="mb-3">
@@ -13,315 +17,643 @@
   {% endfor %}
 </div>
 {% endif %}
-
-
-<div class="mb-3">
-    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-        <i class="bi bi-arrow-left me-1"></i>Back to Listings
-    </a>
-</div>
-
-<section class="hero-section p-4 p-md-5 mb-4 shadow-sm">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-        <div>
-            <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-3 py-2 mb-2">
-                {{ property.category }}
-            </span>
-            <h1 class="h2 fw-bold mb-2">{{ property.title }}</h1>
-            <p class="text-light opacity-75 mb-3">
-                <i class="bi bi-geo-alt-fill text-info me-1"></i>{{ property.city }} ? Sector {{ property.sector }}
-                {% if property.nearby_uni %}
-                    <span class="ms-2"><i class="bi bi-mortarboard-fill text-warning me-1"></i>Near {{ property.nearby_uni }}</span>
-                {% endif %}
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                {% if is_hostel and property.has_warden %}
-                    <span class="badge bg-success rounded-pill px-3 py-2">
-                        <i class="bi bi-shield-check me-1"></i>24/7 Warden
-                    </span>
-                {% endif %}
-                {% if is_hostel and property.has_mess %}
-                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
-                        <i class="bi bi-cup-hot me-1"></i>Mess Available
-                    </span>
-                {% endif %}
-                {% if is_hostel and property.has_transport %}
-                    <span class="badge bg-info text-dark rounded-pill px-3 py-2">
-                        <i class="bi bi-bus-front me-1"></i>University Transport
-                    </span>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</section>
-
-<h2 class="h4 fw-bold mb-3">
-    <i class="bi bi-door-open me-2 text-success"></i>
-    {% if is_hostel %}Hostel Rooms &amp; Current Availability{% else %}Rooms &amp; 14-Day Availability{% endif %}
-</h2>
-
-<div class="row g-4 mb-5">
-    {% for item in room_data %}
-        <div class="col-12">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-body p-4">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 border-bottom mb-3">
-                        <div>
-                            <h3 class="h5 fw-bold mb-1">{{ item.room.room_type }}</h3>
-                            <div class="small text-muted">
-                                <span class="badge bg-light text-dark border me-1">{{ item.room.booking_mode }}</span>
-                                Capacity: {{ item.room.total_capacity }}
-                            </div>
-                        </div>
-                        <div class="text-md-end">
-                            {% if is_hostel %}
-                                <div class="fs-4 fw-bold text-dark">
-                                    PKR {{ item.room.base_price|floatformat:0 }}
-                                    <span class="fs-6 fw-normal text-muted">/month</span>
-                                </div>
-                                <div class="small text-primary fw-semibold">
-                                    Security Advance: PKR {{ item.security_advance|default:item.room.base_price|floatformat:0 }}
-                                </div>
-                                {% if item.room.mess_addon_price %}
-                                    <div class="small text-muted">
-                                        + PKR {{ item.room.mess_addon_price|floatformat:0 }}/month mess add-on
-                                    </div>
-                                {% endif %}
-                            {% else %}
-                                <div class="fs-4 fw-bold text-dark">
-                                    PKR {{ item.room.base_price|floatformat:0 }}
-                                    <span class="fs-6 fw-normal text-muted">/night</span>
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="room-photo-frame w-100 rounded-3 overflow-hidden border position-relative mb-3"
-                         data-room-photo="1"
-                         data-expanded="0"
-                         style="height:130px;cursor:pointer;transition:height 0.38s cubic-bezier(0.22, 1, 0.36, 1);">
-                        <img src="{{ item.photo_url }}"
-                             alt="{{ item.room.room_type }}"
-                             class="w-100 h-100 d-block"
-                             style="object-fit:cover;object-position:center center;">
-                        <button type="button"
-                                class="room-expand-btn btn btn-sm btn-dark bg-opacity-75 text-white border-0 position-absolute bottom-0 end-0 m-2 px-2 py-1 small">
-                            Click to expand
-                        </button>
-                    </div>
-
-                    {% if is_hostel %}
-                        <div class="p-3 rounded-3 border {% if item.rooms_available > 0 %}bg-success-subtle border-success-subtle text-success-emphasis{% else %}bg-danger-subtle border-danger-subtle text-danger-emphasis{% endif %}">
-                            <div class="fw-bold">
-                                {% if item.rooms_available > 0 %}
-                                    {{ item.rooms_available }} {% if item.room.booking_mode == 'Per Bed' %}Beds{% else %}Rooms{% endif %} Available Right Now
-                                {% else %}
-                                    Currently Full (No Rooms/Beds Available)
-                                {% endif %}
-                            </div>
-                            <div class="small opacity-75">Monthly charges with refundable security advance; rooms available right now.</div>
-                        </div>
-                    {% else %}
-                        <p class="small fw-semibold text-muted mb-2">
-                            <i class="bi bi-calendar3 me-1"></i>Next 14 Days Availability (Green = Open, Red = Full)
-                        </p>
-                        <div class="row row-cols-2 row-cols-sm-4 row-cols-md-7 g-2">
-                            {% for day in item.calendar %}
-                                <div class="col">
-                                    <div class="p-2 rounded-3 text-center border {% if day.available > 0 %}bg-success-subtle border-success-subtle text-success-emphasis{% else %}bg-danger-subtle border-danger-subtle text-danger-emphasis{% endif %}">
-                                        <div class="fw-bold small">{{ day.date|date:"M d" }}</div>
-                                        <div style="font-size: 0.75rem;">
-                                            {% if day.available > 0 %}
-                                                {{ day.available }} left
-                                            {% else %}
-                                                Booked
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-
-                    <form method="post" class="row g-3 align-items-end mt-3 pt-3 border-top">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="book">
-    <input type="hidden" name="room_id" value="{{ item.room.id }}">
-    {% if is_hostel %}
-        <input type="hidden" name="units_booked" value="1">
-        <div class="col-6 col-sm-3 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Months</label>
-            <input type="number" name="months" value="1" min="1" max="12" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-sm-5 col-md-4">
-            <label class="form-label small fw-semibold mb-1">Promo Code</label>
-            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
-        </div>
-        <div class="col-12 col-sm-4 col-md-3 d-flex align-items-center pb-1">
-            {% if item.room.mess_addon_price %}
-                <div class="form-check small mb-0">
-                    <input class="form-check-input" type="checkbox" name="include_mess" value="1" id="mess{{ item.room.id }}">
-                    <label class="form-check-label text-nowrap" for="mess{{ item.room.id }}">Add Mess</label>
-                </div>
-            {% endif %}
-        </div>
-        <div class="col-12 col-md-3">
-            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
-        </div>
-    {% else %}
-        <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Check-In</label>
-            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Check-Out</label>
-            <input type="date" name="check_out" value="{{ tomorrow }}" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Rooms</label>
-            <input type="number" name="units_booked" value="1" min="1" max="{{ item.room.total_capacity }}" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-md-3">
-            <label class="form-label small fw-semibold mb-1">Promo Code</label>
-            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
-        </div>
-        <div class="col-12 col-md-3">
-            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
-        </div>
-    {% endif %}
-</form>
-                </div>
-            </div>
-        </div>
-    {% empty %}
-        <div class="col-12">
-            <div class="alert alert-light border rounded-4">No rooms added to this property yet.</div>
-        </div>
-    {% endfor %}
-</div>
-
-<div class="row g-4">
-    <div class="col-lg-7">
-        <h2 class="h4 fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Verified Guest Reviews</h2>
-        {% for review in reviews %}
-            <div class="card border-0 shadow-sm rounded-4 mb-3">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div>
-                            <strong>{{ review.guest.full_name|default:review.guest.username }}</strong>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2">
-                                <i class="bi bi-patch-check-fill me-1"></i>Verified Stay
-                            </span>
-                        </div>
-                        <span class="badge bg-warning text-dark rounded-pill px-2 py-1">
-                            <i class="bi bi-star-fill me-1"></i>{{ review.rating }}/5
-                        </span>
-                    </div>
-                    <p class="mb-2">{{ review.comment }}</p>
-                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
-                </div>
-            </div>
-        {% empty %}
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-muted">
-                No verified reviews yet. Only guests with a <strong>Checked-Out</strong> stay can leave a review.
-            </div>
-        {% endfor %}
-    </div>
-
-    <div class="col-lg-5">
-        <div class="card border-0 shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-3">Leave a Verified Review</h3>
-            {% if eligible_booking %}
-                <form method="post" class="row g-3 align-items-end mt-3 pt-3 border-top">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="book">
-    <input type="hidden" name="room_id" value="{{ item.room.id }}">
-    {% if is_hostel %}
-        <input type="hidden" name="units_booked" value="1">
-        <div class="col-6 col-sm-3 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Months</label>
-            <input type="number" name="months" value="1" min="1" max="12" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-sm-5 col-md-4">
-            <label class="form-label small fw-semibold mb-1">Promo Code</label>
-            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
-        </div>
-        <div class="col-12 col-sm-4 col-md-3 d-flex align-items-center pb-1">
-            {% if item.room.mess_addon_price %}
-                <div class="form-check small mb-0">
-                    <input class="form-check-input" type="checkbox" name="include_mess" value="1" id="mess{{ item.room.id }}">
-                    <label class="form-check-label text-nowrap" for="mess{{ item.room.id }}">Add Mess</label>
-                </div>
-            {% endif %}
-        </div>
-        <div class="col-12 col-md-3">
-            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
-        </div>
-    {% else %}
-        <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Check-In</label>
-            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Check-Out</label>
-            <input type="date" name="check_out" value="{{ tomorrow }}" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-md-2">
-            <label class="form-label small fw-semibold mb-1">Rooms</label>
-            <input type="number" name="units_booked" value="1" min="1" max="{{ item.room.total_capacity }}" class="form-control form-control-sm" required>
-        </div>
-        <div class="col-6 col-md-3">
-            <label class="form-label small fw-semibold mb-1">Promo Code</label>
-            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
-        </div>
-        <div class="col-12 col-md-3">
-            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
-        </div>
-    {% endif %}
-</form>
-            {% else %}
-                <p class="small text-muted mb-0">
-                    <i class="bi bi-lock me-1"></i>Reviewing is locked to guests who have completed a <strong>Checked-Out</strong> booking at this property.
-                </p>
-            {% endif %}
-        </div>
-    </div>
-</div>
-
-<script>
-document.addEventListener('click', function(event) {
-    var target = event.target;
-    var frame = target.closest ? target.closest('[data-room-photo], .room-photo-frame') : null;
-    if (!frame && target.classList && target.classList.contains('room-expand-btn')) {
-        frame = target.parentElement;
-    }
-    if (!frame) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    var img = frame.querySelector('img');
-    var btn = frame.querySelector('.room-expand-btn');
-    var isExpanded = frame.getAttribute('data-expanded') === '1';
-
-    if (!isExpanded) {
-        frame.setAttribute('data-expanded', '1');
-        frame.style.height = '460px';
-        if (img) {
-            img.style.objectFit = 'cover';
-            img.style.objectPosition = 'center center';
-        }
-        if (btn) btn.textContent = 'Click to collapse';
-    } else {
-        frame.setAttribute('data-expanded', '0');
-        frame.style.height = '130px';
-        if (img) {
-            img.style.objectFit = 'cover';
-            img.style.objectPosition = 'center center';
-        }
-        if (btn) btn.textContent = 'Click to expand';
-    }
-});
-</script>
-
-{% endblock %}
+
+
+
+
+<div class="mb-3">
+
+    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+
+        <i class="bi bi-arrow-left me-1"></i>Back to Listings
+
+    </a>
+
+</div>
+
+
+
+<section class="hero-section p-4 p-md-5 mb-4 shadow-sm">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+
+        <div>
+
+            <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-3 py-2 mb-2">
+
+                {{ property.category }}
+
+            </span>
+
+            <h1 class="h2 fw-bold mb-2">{{ property.title }}</h1>
+
+            <p class="text-light opacity-75 mb-3">
+
+                <i class="bi bi-geo-alt-fill text-info me-1"></i>{{ property.city }} ? Sector {{ property.sector }}
+
+                {% if property.nearby_uni %}
+
+                    <span class="ms-2"><i class="bi bi-mortarboard-fill text-warning me-1"></i>Near {{ property.nearby_uni }}</span>
+
+                {% endif %}
+
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                {% if is_hostel and property.has_warden %}
+
+                    <span class="badge bg-success rounded-pill px-3 py-2">
+
+                        <i class="bi bi-shield-check me-1"></i>24/7 Warden
+
+                    </span>
+
+                {% endif %}
+
+                {% if is_hostel and property.has_mess %}
+
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+
+                        <i class="bi bi-cup-hot me-1"></i>Mess Available
+
+                    </span>
+
+                {% endif %}
+
+                {% if is_hostel and property.has_transport %}
+
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-2">
+
+                        <i class="bi bi-bus-front me-1"></i>University Transport
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<h2 class="h4 fw-bold mb-3">
+
+    <i class="bi bi-door-open me-2 text-success"></i>
+
+    {% if is_hostel %}Hostel Rooms &amp; Current Availability{% else %}Rooms &amp; 14-Day Availability{% endif %}
+
+</h2>
+
+
+
+<div class="row g-4 mb-5">
+
+    {% for item in room_data %}
+
+        <div class="col-12">
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 border-bottom mb-3">
+
+                        <div>
+
+                            <h3 class="h5 fw-bold mb-1">{{ item.room.room_type }}</h3>
+
+                            <div class="small text-muted">
+
+                                <span class="badge bg-light text-dark border me-1">{{ item.room.booking_mode }}</span>
+
+                                Capacity: {{ item.room.total_capacity }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="text-md-end">
+
+                            {% if is_hostel %}
+
+                                <div class="fs-4 fw-bold text-dark">
+
+                                    PKR {{ item.room.base_price|floatformat:0 }}
+
+                                    <span class="fs-6 fw-normal text-muted">/month</span>
+
+                                </div>
+
+                                <div class="small text-primary fw-semibold">
+
+                                    Security Advance: PKR {{ item.security_advance|default:item.room.base_price|floatformat:0 }}
+
+                                </div>
+
+                                {% if item.room.mess_addon_price %}
+
+                                    <div class="small text-muted">
+
+                                        + PKR {{ item.room.mess_addon_price|floatformat:0 }}/month mess add-on
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <div class="fs-4 fw-bold text-dark">
+
+                                    PKR {{ item.room.base_price|floatformat:0 }}
+
+                                    <span class="fs-6 fw-normal text-muted">/night</span>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="room-photo-frame w-100 rounded-3 overflow-hidden border position-relative mb-3"
+
+                         data-room-photo="1"
+
+                         data-expanded="0"
+
+                         style="height:130px;cursor:pointer;transition:height 0.38s cubic-bezier(0.22, 1, 0.36, 1);">
+
+                        <img src="{{ item.photo_url }}"
+
+                             alt="{{ item.room.room_type }}"
+
+                             class="w-100 h-100 d-block"
+
+                             style="object-fit:cover;object-position:center center;">
+
+                        <button type="button"
+
+                                class="room-expand-btn btn btn-sm btn-dark bg-opacity-75 text-white border-0 position-absolute bottom-0 end-0 m-2 px-2 py-1 small">
+
+                            Click to expand
+
+                        </button>
+
+                    </div>
+
+
+
+                    {% if is_hostel %}
+
+                        <div class="p-3 rounded-3 border {% if item.rooms_available > 0 %}bg-success-subtle border-success-subtle text-success-emphasis{% else %}bg-danger-subtle border-danger-subtle text-danger-emphasis{% endif %}">
+
+                            <div class="fw-bold">
+
+                                {% if item.rooms_available > 0 %}
+
+                                    {{ item.rooms_available }} {% if item.room.booking_mode == 'Per Bed' %}Beds{% else %}Rooms{% endif %} Available Right Now
+
+                                {% else %}
+
+                                    Currently Full (No Rooms/Beds Available)
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="small opacity-75">Monthly charges with refundable security advance; rooms available right now.</div>
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="small fw-semibold text-muted mb-2">
+
+                            <i class="bi bi-calendar3 me-1"></i>Next 14 Days Availability (Green = Open, Red = Full)
+
+                        </p>
+
+                        <div class="row row-cols-2 row-cols-sm-4 row-cols-md-7 g-2">
+
+                            {% for day in item.calendar %}
+
+                                <div class="col">
+
+                                    <div class="p-2 rounded-3 text-center border {% if day.available > 0 %}bg-success-subtle border-success-subtle text-success-emphasis{% else %}bg-danger-subtle border-danger-subtle text-danger-emphasis{% endif %}">
+
+                                        <div class="fw-bold small">{{ day.date|date:"M d" }}</div>
+
+                                        <div style="font-size: 0.75rem;">
+
+                                            {% if day.available > 0 %}
+
+                                                {{ day.available }} left
+
+                                            {% else %}
+
+                                                Booked
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+
+
+                    <form method="post" class="row g-3 align-items-end mt-3 pt-3 border-top">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="action" value="book">
+
+    <input type="hidden" name="room_id" value="{{ item.room.id }}">
+
+    {% if is_hostel %}
+
+        <input type="hidden" name="units_booked" value="1">
+
+        <div class="col-6 col-sm-4 col-md-3">
+
+            <label class="form-label small fw-semibold mb-1">Check-In</label>
+
+            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm">
+
+        </div>
+
+        <div class="col-6 col-sm-3 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Months</label>
+
+            <input type="number" name="months" value="1" min="1" max="12" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-sm-5 col-md-4">
+
+            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+
+            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+
+        </div>
+
+        <div class="col-12 col-sm-4 col-md-3 d-flex align-items-center pb-1">
+
+            {% if item.room.mess_addon_price %}
+
+                <div class="form-check small mb-0">
+
+                    <input class="form-check-input" type="checkbox" name="include_mess" value="1" id="mess{{ item.room.id }}">
+
+                    <label class="form-check-label text-nowrap" for="mess{{ item.room.id }}">Add Mess</label>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="col-12 col-md-3">
+
+            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
+
+        </div>
+
+    {% else %}
+
+        <div class="col-6 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Check-In</label>
+
+            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Check-Out</label>
+
+            <input type="date" name="check_out" value="{{ tomorrow }}" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Rooms</label>
+
+            <input type="number" name="units_booked" value="1" min="1" max="{{ item.room.total_capacity }}" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-md-3">
+
+            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+
+            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+
+        </div>
+
+        <div class="col-12 col-md-3">
+
+            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
+
+        </div>
+
+    {% endif %}
+
+</form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="col-12">
+
+            <div class="alert alert-light border rounded-4">No rooms added to this property yet.</div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+
+<div class="row g-4">
+
+    <div class="col-lg-7">
+
+        <h2 class="h4 fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Verified Guest Reviews</h2>
+
+        {% for review in reviews %}
+
+            <div class="card border-0 shadow-sm rounded-4 mb-3">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+
+                        <div>
+
+                            <strong>{{ review.guest.full_name|default:review.guest.username }}</strong>
+
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2">
+
+                                <i class="bi bi-patch-check-fill me-1"></i>Verified Stay
+
+                            </span>
+
+                        </div>
+
+                        <span class="badge bg-warning text-dark rounded-pill px-2 py-1">
+
+                            <i class="bi bi-star-fill me-1"></i>{{ review.rating }}/5
+
+                        </span>
+
+                    </div>
+
+                    <p class="mb-2">{{ review.comment }}</p>
+
+                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-muted">
+
+                No verified reviews yet. Only guests with a <strong>Checked-Out</strong> stay can leave a review.
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+
+    <div class="col-lg-5">
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+
+            <h3 class="h5 fw-bold mb-3">Leave a Verified Review</h3>
+
+            {% if eligible_booking %}
+
+                <form method="post" class="row g-3 align-items-end mt-3 pt-3 border-top">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="action" value="book">
+
+    <input type="hidden" name="room_id" value="{{ item.room.id }}">
+
+    {% if is_hostel %}
+
+        <input type="hidden" name="units_booked" value="1">
+
+        <div class="col-6 col-sm-4 col-md-3">
+
+            <label class="form-label small fw-semibold mb-1">Check-In</label>
+
+            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm">
+
+        </div>
+
+        <div class="col-6 col-sm-3 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Months</label>
+
+            <input type="number" name="months" value="1" min="1" max="12" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-sm-5 col-md-4">
+
+            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+
+            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+
+        </div>
+
+        <div class="col-12 col-sm-4 col-md-3 d-flex align-items-center pb-1">
+
+            {% if item.room.mess_addon_price %}
+
+                <div class="form-check small mb-0">
+
+                    <input class="form-check-input" type="checkbox" name="include_mess" value="1" id="mess{{ item.room.id }}">
+
+                    <label class="form-check-label text-nowrap" for="mess{{ item.room.id }}">Add Mess</label>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="col-12 col-md-3">
+
+            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
+
+        </div>
+
+    {% else %}
+
+        <div class="col-6 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Check-In</label>
+
+            <input type="date" name="check_in" value="{{ today }}" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Check-Out</label>
+
+            <input type="date" name="check_out" value="{{ tomorrow }}" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-md-2">
+
+            <label class="form-label small fw-semibold mb-1">Rooms</label>
+
+            <input type="number" name="units_booked" value="1" min="1" max="{{ item.room.total_capacity }}" class="form-control form-control-sm" required>
+
+        </div>
+
+        <div class="col-6 col-md-3">
+
+            <label class="form-label small fw-semibold mb-1">Promo Code</label>
+
+            <input type="text" name="promo_code" placeholder="STUDENT10" class="form-control form-control-sm">
+
+        </div>
+
+        <div class="col-12 col-md-3">
+
+            <button type="submit" class="btn btn-teal btn-sm w-100 rounded-pill text-nowrap py-2">Book Now</button>
+
+        </div>
+
+    {% endif %}
+
+</form>
+
+            {% else %}
+
+                <p class="small text-muted mb-0">
+
+                    <i class="bi bi-lock me-1"></i>Reviewing is locked to guests who have completed a <strong>Checked-Out</strong> booking at this property.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+document.addEventListener('click', function(event) {
+
+    var target = event.target;
+
+    var frame = target.closest ? target.closest('[data-room-photo], .room-photo-frame') : null;
+
+    if (!frame && target.classList && target.classList.contains('room-expand-btn')) {
+
+        frame = target.parentElement;
+
+    }
+
+    if (!frame) return;
+
+
+
+    event.preventDefault();
+
+    event.stopPropagation();
+
+
+
+    var img = frame.querySelector('img');
+
+    var btn = frame.querySelector('.room-expand-btn');
+
+    var isExpanded = frame.getAttribute('data-expanded') === '1';
+
+
+
+    if (!isExpanded) {
+
+        frame.setAttribute('data-expanded', '1');
+
+        frame.style.height = '460px';
+
+        if (img) {
+
+            img.style.objectFit = 'cover';
+
+            img.style.objectPosition = 'center center';
+
+        }
+
+        if (btn) btn.textContent = 'Click to collapse';
+
+    } else {
+
+        frame.setAttribute('data-expanded', '0');
+
+        frame.style.height = '130px';
+
+        if (img) {
+
+            img.style.objectFit = 'cover';
+
+            img.style.objectPosition = 'center center';
+
+        }
+
+        if (btn) btn.textContent = 'Click to expand';
+
+    }
+
+});
+
+</script>
+
+
+
+{% endblock %}
+
