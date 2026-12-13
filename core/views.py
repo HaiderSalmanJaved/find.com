@@ -1,3 +1,4 @@
+from django.templatetags.static import static
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.conf import settings
 import re
@@ -4231,7 +4232,7 @@ def property_detail(request, pk):
     default_hostel_photos = []
     for fname in fallback_names:
         try:
-            default_hostel_photos.append(staticfiles_storage.url(f'hostel_rooms/{fname}'))
+            default_hostel_photos.append(static(f'hostel_rooms/{fname}'))
         except Exception:
             default_hostel_photos.append(f'/static/hostel_rooms/{fname}')
     rooms_qs = list(prop.rooms.all())
