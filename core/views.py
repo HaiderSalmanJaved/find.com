@@ -2740,31 +2740,14 @@ def property_detail(request, pk):
 
 
 
+            _raw_ci = (request.POST.get("check_in") or "").strip()
             check_in = today
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            check_out = today + timedelta(days=30 * months)
+            if _raw_ci:
+                try:
+                    check_in = datetime.strptime(_raw_ci, "%Y-%m-%d").date()
+                except ValueError:
+                    check_in = today
+            check_out = check_in + timedelta(days=30 * months)
 
 
 
