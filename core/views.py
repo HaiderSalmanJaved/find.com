@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.templatetags.static import static
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.conf import settings
@@ -3915,7 +3916,8 @@ def property_detail(request, pk):
 
 
 
-        booking = Booking.objects.create(
+        with transaction.atomic():
+            booking = Booking.objects.create(
 
 
 
@@ -3939,7 +3941,7 @@ def property_detail(request, pk):
 
 
 
-            guest=request.user,
+                guest=request.user,
 
 
 
@@ -3963,7 +3965,7 @@ def property_detail(request, pk):
 
 
 
-            room=room,
+                room=room,
 
 
 
@@ -3987,7 +3989,7 @@ def property_detail(request, pk):
 
 
 
-            check_in=check_in,
+                check_in=check_in,
 
 
 
@@ -4011,7 +4013,7 @@ def property_detail(request, pk):
 
 
 
-            check_out=check_out,
+                check_out=check_out,
 
 
 
@@ -4035,7 +4037,7 @@ def property_detail(request, pk):
 
 
 
-            units_booked=units,
+                units_booked=units,
 
 
 
@@ -4059,7 +4061,7 @@ def property_detail(request, pk):
 
 
 
-            promo_code=promo if discount > 0 else '',
+                promo_code=promo if discount > 0 else '',
 
 
 
@@ -4083,7 +4085,7 @@ def property_detail(request, pk):
 
 
 
-            discount_amount=discount,
+                discount_amount=discount,
 
 
 
@@ -4107,7 +4109,7 @@ def property_detail(request, pk):
 
 
 
-            total_price=total,
+                total_price=total,
 
 
 
@@ -4131,7 +4133,7 @@ def property_detail(request, pk):
 
 
 
-            status='Pending Payment',
+                status='Pending Payment',
 
 
 
@@ -4155,7 +4157,7 @@ def property_detail(request, pk):
 
 
 
-        )
+            )
 
 
 
