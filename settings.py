@@ -146,7 +146,7 @@ AUTH_USER_MODEL = 'core.User'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(__file__).resolve().parent / 'media'
 
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
