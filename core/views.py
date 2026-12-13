@@ -4227,12 +4227,13 @@ def property_detail(request, pk):
 
 
         _fallback_names = [f'hostel_room_{i}.jpeg' for i in range(1, 6)]
+    fallback_names = [f'hostel_room_{i}.jpeg' for i in range(1, 6)]
     default_hostel_photos = []
-    for _fname in _fallback_names:
+    for fname in fallback_names:
         try:
-            default_hostel_photos.append(staticfiles_storage.url(f'hostel_rooms/{_fname}'))
+            default_hostel_photos.append(staticfiles_storage.url(f'hostel_rooms/{fname}'))
         except Exception:
-            default_hostel_photos.append(f'/static/hostel_rooms/{_fname}')
+            default_hostel_photos.append(f'/static/hostel_rooms/{fname}')
     rooms_qs = list(prop.rooms.all())
     room_ids = [r.id for r in rooms_qs]
     bookings_by_room = {rid: [] for rid in room_ids}
