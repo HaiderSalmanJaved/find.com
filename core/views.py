@@ -1,3 +1,4 @@
+from django.conf import settings
 import re
 
 import json
@@ -4224,7 +4225,7 @@ def property_detail(request, pk):
 
 
 
-    default_hostel_photos = [f'/static/hostel_rooms/{p.name}' for p in sorted(pathlib.Path(settings.BASE_DIR / 'static' / 'hostel_rooms').glob('hostel_room_*.jpeg'), key=lambda p: p.name)]
+    default_hostel_photos = [f'/static/hostel_rooms/{p.name}' for p in sorted(pathlib.Path(__file__).resolve().parent.parent / 'static' / 'hostel_rooms'.glob('hostel_room_*.jpeg'), key=lambda p: p.name)]
     rooms_qs = list(prop.rooms.all())
     room_ids = [r.id for r in rooms_qs]
     bookings_by_room = {rid: [] for rid in room_ids}
