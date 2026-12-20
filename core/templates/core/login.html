@@ -1,5 +1,55 @@
 {% extends 'core/base.html' %}
+{% load socialaccount %}
 {% block title %}Log In | FindMe.Room{% endblock %}
 {% block content %}
-<div class="container py-5"><div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="card border-0 shadow-sm rounded-4 overflow-hidden"><div class="p-4 text-white" style="background-color:#0f172a;"><h3 class="fw-bold mb-1">Welcome back</h3><p class="mb-0 text-white-50 small">Sign in to manage your bookings or listings</p></div><div class="card-body p-4"><form method="post">{% csrf_token %}<div class="mb-3"><label for="id_username" class="form-label fw-semibold small text-dark">Username</label><input type="text" name="username" id="id_username" class="form-control" required autofocus></div><div class="mb-3"><label for="id_password" class="form-label fw-semibold small text-dark">Password</label><input type="password" name="password" id="id_password" class="form-control" required></div><button type="submit" class="btn w-100 text-white fw-semibold py-2 mt-2" style="background-color:#0d9488;">Log In</button></form><hr class="my-4"><p class="text-center small text-muted mb-0">New to FindMe.Room? <a href="{% url 'signup' %}" class="fw-semibold text-decoration-none" style="color:#0d9488;">Create an account</a></p></div></div></div></div></div>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="p-4 text-white" style="background-color:#0f172a;">
+          <h3 class="fw-bold mb-1">Welcome back</h3>
+          <p class="mb-0 text-white-50 small">Sign in to manage your bookings or listings</p>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" action="{% provider_login_url 'google' %}" class="mb-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold rounded-3 bg-white text-dark border shadow-sm">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              Continue with Google
+            </button>
+          </form>
+
+          <div class="d-flex align-items-center gap-2 my-3 text-muted small">
+            <hr class="flex-grow-1 m-0">
+            <span>OR</span>
+            <hr class="flex-grow-1 m-0">
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="id_username" class="form-label fw-semibold small text-dark">Username</label>
+              <input type="text" name="username" id="id_username" class="form-control" required autofocus>
+            </div>
+            <div class="mb-3">
+              <label for="id_password" class="form-label fw-semibold small text-dark">Password</label>
+              <input type="password" name="password" id="id_password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn w-100 text-white fw-semibold py-2 mt-2" style="background-color:#0d9488;">Log In</button>
+          </form>
+          <hr class="my-4">
+          <p class="text-center small text-muted mb-0">
+            New to FindMe.Room?
+            <a href="{% url 'signup' %}" class="fw-semibold text-decoration-none" style="color:#0d9488;">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -12,6 +12,15 @@ class SignUpForm(UserCreationForm):
         choices=ROLE_CHOICES,
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
+    referral_code = forms.CharField(
+        max_length=20,
+        required=False,
+        label='Referral Code (Optional)',
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'e.g., FMR-A1B2C3',
+        }),
+    )
 
     class Meta:
         model = User
@@ -31,4 +40,3 @@ class SignUpForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields['password1'].widget.attrs['class'] = 'form-control'
         self.fields['password2'].widget.attrs['class'] = 'form-control'
-        

@@ -1,23 +1,109 @@
-{% extends 'core/base.html' %}
-{% block title %}Sandbox Checkout - FindMe.Room
+{% extends 'core/base.html' %}
+{% block title %}Sandbox Checkout - FindMe.Room{% endblock %}
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-lg-7">
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'danger' }} alert-dismissible fade show rounded-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+      <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+        <div>
+          <span class="badge bg-secondary-subtle text-dark mb-1">Sandbox Payment</span>
+          <h1 class="h4 fw-bold mb-1">{{ booking.room.property.title }}</h1>
+          <div class="text-muted small">
+            {{ booking.room.room_type }} ({{ booking.room.get_seater_type_display }} • {{ booking.room.property.category }})
+          </div>
+        </div>
+        <div class="text-end">
+          <div class="small text-muted">Total Payable</div>
+          <div class="h4 fw-bold text-success mb-0">PKR {{ final_total|floatformat:0 }}</div>
+        </div>
+      </div>
+
+      <div class="row g-2 small text-muted mb-3">
+        <div class="col-6"><strong>Check-In:</strong> {{ booking.check_in }}</div>
+        <div class="col-6"><strong>Check-Out:</strong> {{ booking.check_out }}</div>
+        <div class="col-6"><strong>Units / Seats:</strong> {{ booking.units_booked }}</div>
+        <div class="col-6"><strong>Existing Discount:</strong> PKR {{ booking.discount_amount|floatformat:0 }}</div>
+        {% if booking.university_name or booking.study_habit %}
+          <div class="col-12">
+            <strong>Roommate Profile:</strong>
+            {{ booking.university_name|default:"University not set" }}
+            {% if booking.department %} • {{ booking.department }}{% endif %}
+            {% if booking.study_habit %} • {{ booking.study_habit }}{% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if discount_eligible %}
+        <div class="alert alert-success py-2 small rounded-3 mb-3">
+          <strong>Invite 5 Friends Reward Unlocked!</strong>
+          20% Referral Discount (-PKR {{ referral_discount|floatformat:0 }}) is automatically applied below and will be marked redeemed once confirmed.
+        </div>
+      {% endif %}
+
+      <form method="post" id="paymentForm" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Payment Method</label>
+          <select name="payment_method" id="paymentMethodSelect" class="form-select">
+            <option value="Easypaisa" {% if form_data.payment_method == 'Easypaisa' or not form_data.payment_method %}selected{% endif %}>Easypaisa</option>
+            <option value="JazzCash" {% if form_data.payment_method == 'JazzCash' %}selected{% endif %}>JazzCash</option>
+            <option value="SadaPay / NayaPay" {% if form_data.payment_method == 'SadaPay / NayaPay' %}selected{% endif %}>SadaPay / NayaPay</option>
+            <option value="Visa / Mastercard" {% if form_data.payment_method == 'Visa / Mastercard' %}selected{% endif %}>Visa / Mastercard</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Account Holder Name</label>
+          <input type="text" name="account_holder" value="{{ form_data.account_holder|default:user.full_name }}" class="form-control" placeholder="Enter account holder name" required>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">WhatsApp / Phone Number</label>
+          <input type="text" name="phone" value="{{ form_data.phone|default:user.phone }}" class="form-control" placeholder="03XXXXXXXXX or +923XXXXXXXXX" required>
+          <div class="form-text small">Booking details &amp; roommate preferences will be dispatched to this WhatsApp number and the hostel manager.</div>
+        </div>
+
+        <button type="submit" name="action" value="pay" class="btn btn-success w-100 rounded-pill py-2 fw-semibold">
+          Simulate Payment of PKR {{ final_total|floatformat:0 }}
+        </button>
+      </form>
+    </div>
+
+    <form method="post" class="text-center">
+      {% csrf_token %}
+      <button type="submit" name="action" value="cancel_payment" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+        Cancel &amp; Release Room
+      </button>
+    </form>
+  </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  const form = document.querySelector('form[method="post"]');
+  const form = document.getElementById('paymentForm');
   if (!form) return;
   const phoneInput = form.querySelector('input[name="phone"]');
   if (!phoneInput) return;
 
   form.addEventListener('submit', function (e) {
-    const actionBtn = e.submitter;
-    if (actionBtn && actionBtn.value === 'cancel_payment') return;
-
     const raw = (phoneInput.value || '').replace(/[\s-]/g, '');
-    const pkRegex = /^03\d{9}$/;
+    const validPhone = /^(?:\+92|0)?3\d{9}$/.test(raw);
+    const validCard = /^\d{10,19}$/.test(raw);
 
-    if (!pkRegex.test(raw)) {
+    if (!validPhone && !validCard) {
       e.preventDefault();
-      const msg = 'Invalid Pakistani phone number: it must start with 03 and have exactly 11 digits (e.g., 03001234567).';
-      alert(msg);
+      alert('Enter a valid Pakistani phone number (03XXXXXXXXX or +923XXXXXXXXX) or 10-19 digit account number.');
       phoneInput.focus();
       phoneInput.classList.add('is-invalid');
     } else {
@@ -27,76 +113,4 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
-
-{% endblock %}
-{% block content %}
-<div class="row justify-content-center my-4">
-  <div class="col-lg-7">
-    {% if messages %}
-      <div class="mb-3">
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags|default:'danger' }} alert-dismissible fade show rounded-3" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
-      <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
-        <div>
-          <span class="badge bg-secondary-subtle text-dark mb-1">Sandbox Payment</span>
-          <h1 class="h4 fw-bold mb-1">{{ booking.room.property.title }}</h1>
-          <div class="text-muted small">{{ booking.room.room_type }} ({{ booking.room.property.category }})</div>
-        </div>
-        <div class="text-end">
-          <div class="small text-muted">Total Payable</div>
-          <div class="h4 fw-bold text-success mb-0">PKR {{ booking.total_price|floatformat:0 }}</div>
-        </div>
-      </div>
-
-      <div class="row g-2 small text-muted mb-4">
-        <div class="col-6"><strong>Check-In:</strong> {{ booking.check_in }}</div>
-        <div class="col-6"><strong>Check-Out:</strong> {{ booking.check_out }}</div>
-        <div class="col-6"><strong>Units:</strong> {{ booking.units_booked }}</div>
-        <div class="col-6"><strong>Discount:</strong> PKR {{ booking.discount_amount|floatformat:0 }}</div>
-      </div>
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Payment Method</label>
-          <select name="payment_method" id="paymentMethodSelect" class="form-select">
-            <option value="Easypaisa" {% if form_data.payment_method == 'Easypaisa' or not form_data.payment_method %}selected{% endif %}>Easypaisa</option>
-            <option value="JazzCash" {% if form_data.payment_method == 'JazzCash' %}selected{% endif %}>JazzCash</option>
-            <option value="SadaPay / NayaPay" {% if form_data.payment_method == 'SadaPay / NayaPay' %}selected{% endif %}>SadaPay / NayaPay</option>
-            <option value="Visa / Mastercard" {% if form_data.payment_method == 'Visa / Mastercard' %}selected{% endif %}>Visa / Mastercard</option>
-          </select>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Account Holder Name</label>
-          <input type="text" name="account_holder" value="{{ form_data.account_holder|default:'' }}" class="form-control" placeholder="Enter account holder name" required>
-        </div>
-
-        <div class="mb-4">
-          <label class="form-label small fw-semibold">Phone Number</label>
-          <input type="text" name="phone" value="{{ form_data.phone|default:'' }}" class="form-control" placeholder="03XXXXXXXXX or +923XXXXXXXXX" required>
-        </div>
-
-        <button type="submit" name="action" value="pay" class="btn btn-success w-100 rounded-pill py-2 fw-semibold">
-          Simulate Payment of PKR {{ booking.total_price|floatformat:0 }}
-        </button>
-      </form>
-    </div>
-
-    <form method="post" class="text-center">
-      {% csrf_token %}
-      <button type="submit" name="action" value="cancel_payment" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
-        Cancel &amp; Release Room
-      </button>
-    </form>
-  </div>
-</div>
-{% endblock %}
+{% endblock %}
